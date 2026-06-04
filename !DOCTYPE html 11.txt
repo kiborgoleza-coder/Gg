@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年-月-日-星期 — Даты и сложные числа</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #e11d48;
+    --primary-light: #ffe4e6;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --light: #f8fafc;
+    --card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Noto Sans', 'Noto Sans SC', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.header {
+    background: linear-gradient(135deg, #e11d48 0%, #f97316 100%);
+    color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.3;
+}
+
+.header h1 { font-size: clamp(1.6rem, 5vw, 2.8rem); font-weight: 900; position: relative; z-index: 1; }
+.header .subtitle { font-size: 1.05rem; opacity: 0.9; margin-top: 0.5rem; position: relative; z-index: 1; }
+.header .emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+
+.nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+}
+
+.nav-tab {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    background: var(--light);
+    color: var(--gray);
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.nav-tab:hover { background: var(--primary-light); color: var(--primary); }
+.nav-tab.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(225,29,72,0.3); }
+
+.content-section {
+    display: none;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    animation: fadeIn 0.4s ease;
+}
+
+.content-section.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.date-builder {
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+}
+
+.date-builder h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+}
+
+.date-inputs {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.date-inputs select {
+    padding: 0.8rem 1.2rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    background: white;
+    min-width: 120px;
+}
+
+.date-inputs select:focus { border-color: var(--primary); outline: none; }
+
+.date-result {
+    background: linear-gradient(135deg, var(--primary-light) 0%, #fecdd3 100%);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.date-result .result-char {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--primary);
+    font-family: 'Noto Sans SC', sans-serif;
+    margin-bottom: 0.5rem;
+}
+
+.date-result .result-pinyin {
+    font-size: 1rem;
+    color: var(--gray);
+}
+
+.num-table {
+    max-width: 700px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+.num-table-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.num-table-row:hover { background: var(--primary-light); }
+.num-table-row.header-row {
+    background: linear-gradient(135deg, var(--primary) 0%, #f97316 100%);
+    color: white;
+    font-weight: 700;
+    border-bottom: none;
+}
+
+.num-table-row .num-arab {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.num-table-row .num-char {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--primary);
+    font-family: 'Noto Sans SC', sans-serif;
+}
+
+.num-table-row .num-pinyin {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-top: 0.2rem;
+}
+
+.year-converter {
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+}
+
+.year-input {
+    padding: 1rem 1.5rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    width: 200px;
+    margin-bottom: 1rem;
+}
+
+.year-input:focus { border-color: var(--primary); outline: none; }
+
+.year-result {
+    margin-top: 1rem;
+    padding: 1.5rem;
+    background: var(--primary-light);
+    border-radius: 16px;
+    display: none;
+}
+
+.year-result.show { display: block; animation: fadeIn 0.3s ease; }
+
+.year-result .yr-char {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--primary);
+    font-family: 'Noto Sans SC', sans-serif;
+}
+
+.year-result .yr-pinyin {
+    font-size: 1.1rem;
+    color: var(--gray);
+    margin-top: 0.5rem;
+}
+
+.convert-btn {
+    padding: 0.8rem 2rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.convert-btn:hover { background: #be123c; transform: scale(1.05); }
+
+.quiz-container { max-width: 700px; margin: 0 auto; }
+
+.quiz-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+}
+
+.quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 0 0.5rem;
+}
+
+.quiz-progress-bar {
+    flex: 1;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    margin: 0 1rem;
+    overflow: hidden;
+}
+
+.quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #f97316);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.quiz-question { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--gray); }
+
+.quiz-target {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    color: var(--dark);
+    margin: 1rem 0;
+    font-family: 'Noto Sans SC', sans-serif;
+}
+
+.quiz-target .hint {
+    font-size: 1rem;
+    color: var(--gray);
+    font-weight: 400;
+    display: block;
+    margin-top: 0.3rem;
+}
+
+.quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.quiz-option {
+    padding: 1.2rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    background: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.quiz-option:hover { border-color: var(--primary); background: var(--primary-light); }
+.quiz-option.correct { background: #d1fae5; border-color: var(--success); color: #065f46; animation: correctPulse 0.5s ease; }
+.quiz-option.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; animation: shake 0.5s ease; }
+.quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+
+@keyframes correctPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+.quiz-feedback {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+    display: none;
+}
+
+.quiz-feedback.show { display: block; animation: fadeIn 0.3s ease; }
+.quiz-feedback.correct-fb { background: #d1fae5; color: #065f46; }
+.quiz-feedback.wrong-fb { background: #fee2e2; color: #991b1b; }
+
+.next-btn {
+    margin-top: 1.5rem;
+    padding: 0.9rem 2.5rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.next-btn.show { display: inline-block; animation: fadeIn 0.3s ease; }
+.next-btn:hover { background: #be123c; transform: scale(1.05); }
+
+.fill-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    max-width: 700px;
+    margin: 0 auto 1rem;
+}
+
+.fill-date {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 1rem;
+}
+
+.fill-chinese {
+    font-size: 1.8rem;
+    font-weight: 900;
+    font-family: 'Noto Sans SC', sans-serif;
+    margin-bottom: 1rem;
+    line-height: 2;
+}
+
+.fill-chinese .blank {
+    display: inline-block;
+    min-width: 50px;
+    border-bottom: 3px solid var(--primary);
+    text-align: center;
+    color: var(--primary);
+    font-weight: 900;
+}
+
+.fill-options {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.fill-option {
+    padding: 0.6rem 1.2rem;
+    background: var(--light);
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.fill-option:hover { border-color: var(--primary); background: var(--primary-light); }
+.fill-option.used { background: var(--primary); color: white; border-color: var(--primary); pointer-events: none; }
+
+.rule-box {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: var(--accent-light);
+    border-radius: 20px;
+    border-left: 5px solid var(--accent);
+}
+
+.rule-box h3 { color: var(--accent); margin-bottom: 0.8rem; font-size: 1.2rem; }
+.rule-box p { color: var(--dark); line-height: 1.8; }
+.rule-box code {
+    background: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-item { text-align: center; }
+.stat-value { font-size: 2rem; font-weight: 900; color: var(--primary); }
+.stat-label { font-size: 0.85rem; color: var(--gray); }
+
+.finish-screen { text-align: center; padding: 3rem 1rem; }
+.finish-screen .trophy { font-size: 5rem; margin-bottom: 1rem; }
+.finish-screen h2 { font-size: 2rem; margin-bottom: 1rem; }
+.finish-screen .score-display { font-size: 3rem; font-weight: 900; color: var(--primary); margin: 1rem 0; }
+
+.restart-btn {
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--primary), #f97316);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.5rem;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.restart-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(225,29,72,0.3); }
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    animation: confetti-fall 3s ease-out forwards;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+@keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .nav-tab { padding: 0.5rem 1rem; font-size: 0.85rem; }
+    .date-inputs { flex-direction: column; align-items: center; }
+    .num-table-row { grid-template-columns: 1fr 1fr; padding: 0.8rem 1rem; }
+    .year-input { width: 150px; font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <span class="emoji">📅</span>
+    <h1>年-月-日-星期</h1>
+    <p class="subtitle">Даты и сложные числа с 零 (líng)</p>
+</div>
+
+<div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('dates')">📅 Конструктор дат</button>
+    <button class="nav-tab" onclick="showSection('years')">🔢 Года</button>
+    <button class="nav-tab" onclick="showSection('zero')">0️⃣ Числа с 零</button>
+    <button class="nav-tab" onclick="showSection('quiz')">🎯 Викторина</button>
+    <button class="nav-tab" onclick="showSection('fill')">✏️ Пропуски</button>
+</div>
+
+<!-- DATE BUILDER -->
+<div id="dates" class="content-section active">
+    <div class="stats-bar">
+        <div class="stat-item"><div class="stat-value">年</div><div class="stat-label">nián — год</div></div>
+        <div class="stat-item"><div class="stat-value">月</div><div class="stat-label">yuè — месяц</div></div>
+        <div class="stat-item"><div class="stat-value">日/号</div><div class="stat-label">rì/hào — день</div></div>
+    </div>
+    
+    <div class="date-builder">
+        <h2>🛠️ Собери дату по-китайски</h2>
+        <div class="date-inputs">
+            <select id="year-sel" onchange="buildDate()">
+                <option value="">Год</option>
+            </select>
+            <select id="month-sel" onchange="buildDate()">
+                <option value="">Месяц</option>
+            </select>
+            <select id="day-sel" onchange="buildDate()">
+                <option value="">День</option>
+            </select>
+            <select id="week-sel" onchange="buildDate()">
+                <option value="">День недели</option>
+            </select>
+        </div>
+        <div class="date-result" id="date-result" style="display:none;">
+            <div class="result-char" id="result-char"></div>
+            <div class="result-pinyin" id="result-pinyin"></div>
+        </div>
+    </div>
+    
+    <div class="rule-box">
+        <h3>📌 Порядок даты в китайском:</h3>
+        <p>
+            <b>Год + 年 + Месяц + 月 + День + 日/号 + День недели</b><br><br>
+            <code>2026年6月1日星期一</code><br>
+            2026 год, 6 месяц, 1 день, понедельник<br><br>
+            <b>Год по цифрам:</b><br>
+            2026 = <code>二零二六</code> (èr líng èr liù)<br>
+            1967 = <code>一九六七</code> (yī jiǔ liù qī)<br><br>
+            <b>День можно сказать двумя способами:</b><br>
+            <code>1日</code> (yī rì) — книжный<br>
+            <code>1号</code> (yí hào) — разговорный ⭐ чаще используется
+        </p>
+    </div>
+</div>
+
+<!-- YEAR CONVERTER -->
+<div id="years" class="content-section">
+    <div class="year-converter">
+        <h2 style="font-size: 1.3rem; margin-bottom: 1rem;">🔢 Конвертер года</h2>
+        <p style="color: var(--gray); margin-bottom: 1rem;">Введи год (1000-2999)</p>
+        <input type="number" class="year-input" id="year-input" placeholder="2026" min="1000" max="2999">
+        <br>
+        <button class="convert-btn" onclick="convertYear()" style="margin-top: 1rem;">Перевести →</button>
+        <div class="year-result" id="year-result">
+            <div class="yr-char" id="yr-char"></div>
+            <div class="yr-pinyin" id="yr-pinyin"></div>
+        </div>
+    </div>
+    
+    <div class="rule-box">
+        <h3>📌 Правило годов:</h3>
+        <p>
+            Год читается <b>по цифрам</b>, а не как число!<br><br>
+            2026 ≠ 两千零二十六 ❌<<br>
+            2026 = <code>二零二六</code> (èr líng èr liù) ✅<<br><br>
+            2006 = <code>二零零六</code> (èr líng líng liù)<br>
+            1999 = <code>一九九九</code> (yī jiǔ jiǔ jiǔ)<br>
+            1005 = <code>一零零五</code> (yī líng líng wǔ) или <code>一千零五</code><br><br>
+            <b>零 (líng) = 0</b> — используется только в середине числа, в конце НЕ ставится!
+        </p>
+    </div>
+</div>
+
+<!-- ZERO NUMBERS -->
+<div id="zero" class="content-section">
+    <div class="stats-bar">
+        <div class="stat-item"><div class="stat-value">零</div><div class="stat-label">líng — ноль</div></div>
+        <div class="stat-item"><div class="stat-value">10</div><div class="stat-label">примеров</div></div>
+    </div>
+    
+    <div class="num-table">
+        <div class="num-table-row header-row">
+            <div>Арабские</div>
+            <div>Китайские</div>
+        </div>
+        <div id="zero-table-body"></div>
+    </div>
+    
+    <div class="rule-box">
+        <h3>📌 Правило 零 (líng):</h3>
+        <p>
+            <b>零 ставится:</b><br>
+            • Между разрядами, когда есть пропуск<br>
+            • <code>101</code> = 一百<b>零</b>一 (yìbǎi <b>líng</b> yī)<br>
+            • <code>1005</code> = 一千<b>零零</b>五 (yìqiān <b>línglíng</b> wǔ)<br><br>
+            
+            <b>零 НЕ ставится:</b><br>
+            • В конце числа<br>
+            • <code>110</code> = 一百一十 ✅ (НЕ 一百零十)<br>
+            • <code>1200</code> = 一千二百 ✅ (НЕ 一千零二百)<br><br>
+            
+            <b>Если два нуля подряд:</b><br>
+            • <code>1005</code> = 一千<b>零</b>五 или 一千<b>零零</b>五<br>
+            • Обычно говорят 一千零五 (одного 零 достаточно)
+        </p>
+    </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="content-section">
+    <div class="quiz-container">
+        <div class="quiz-card" id="quiz-card">
+            <div class="quiz-progress">
+                <span id="quiz-current">1</span>
+                <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%"></div></div>
+                <span id="quiz-total">12</span>
+            </div>
+            <div class="quiz-question">Выбери правильный перевод:</div>
+            <div class="quiz-target" id="quiz-target"></div>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div class="quiz-feedback" id="quiz-feedback"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Дальше →</button>
+        </div>
+    </div>
+</div>
+
+<!-- FILL BLANKS -->
+<div id="fill" class="content-section">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">✏️ Вставь пропуск в дату</h2>
+        <p style="color: var(--gray);">Выбери правильное слово</p>
+    </div>
+    <div id="fill-list"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const months = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const monthsPinyin = ['yīyuè','èryuè','sānyuè','sìyuè','wǔyuè','liùyuè','qīyuè','bāyuè','jiǔyuè','shíyuè','shíyīyuè','shíèryuè'];
+const days = ['一号','二号','三号','四号','五号','六号','七号','八号','九号','十号','十一号','十二号','十三号','十四号','十五号','十六号','十七号','十八号','十九号','二十号','二十一号','二十二号','二十三号','二十四号','二十五号','二十六号','二十七号','二十八号','二十九号','三十号','三十一号'];
+const daysPinyin = ['yí hào','èr hào','sān hào','sì hào','wǔ hào','liù hào','qī hào','bā hào','jiǔ hào','shí hào','shíyī hào','shíèr hào','shísān hào','shísì hào','shíwǔ hào','shíliù hào','shíqī hào','shíbā hào','shíjiǔ hào','èrshí hào','èrshíyī hào','èrshíèr hào','èrshísān hào','èrshísì hào','èrshíwǔ hào','èrshíliù hào','èrshíqī hào','èrshíbā hào','èrshíjiǔ hào','sānshí hào','sānshíyī hào'];
+const weekdays = ['','星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
+const weekdaysPinyin = ['','xīngqīyī','xīngqīèr','xīngqīsān','xīngqīsì','xīngqīwǔ','xīngqīliù','xīngqīrì'];
+
+const zeroNumbers = [
+    { arab: '101', char: '一百零一', pinyin: 'yìbǎi líng yī' },
+    { arab: '105', char: '一百零五', pinyin: 'yìbǎi líng wǔ' },
+    { arab: '208', char: '二百零八', pinyin: 'èrbǎi líng bā' },
+    { arab: '1010', char: '一千零一十', pinyin: 'yìqiān líng yīshí' },
+    { arab: '1005', char: '一千零五', pinyin: 'yìqiān líng wǔ' },
+    { arab: '10010', char: '一万零一十', pinyin: 'yíwàn líng yīshí' },
+    { arab: '10100', char: '一万零一百', pinyin: 'yíwàn líng yìbǎi' },
+    { arab: '20050', char: '两万零五十', pinyin: 'liǎngwàn líng wǔshí' },
+    { arab: '4350', char: '四千三百五十', pinyin: 'sìqiān sānbǎi wǔshí' },
+    { arab: '2300', char: '两千三百', pinyin: 'liǎngqiān sānbǎi' }
+];
+
+const quizQuestions = [
+    { target: '2026年', pinyin: 'èr líng èr liù nián', correct: '2026 год', options: ['2026 год', '2006 год', '2020 год', '2206 год'] },
+    { target: '1967年', pinyin: 'yī jiǔ liù qī nián', correct: '1967 год', options: ['1967 год', '1997 год', '1867 год', '1769 год'] },
+    { target: '一百零一', pinyin: 'yìbǎi líng yī', correct: '101', options: ['110', '101', '1001', '111'] },
+    { target: '二零零六', pinyin: 'èr líng líng liù', correct: '2006', options: ['2026', '2006', '2060', '2600'] },
+    { target: '八月十九日', pinyin: 'bāyuè shíjiǔ rì', correct: '19 августа', options: ['18 августа', '19 августа', '9 августа', '19 апреля'] },
+    { target: '二月十九日', pinyin: 'èryuè shíjiǔ rì', correct: '19 февраля', options: ['19 января', '19 февраля', '2 февраля', '19 марта'] },
+    { target: '一万零一百', pinyin: 'yíwàn líng yìbǎi', correct: '10100', options: ['1010', '10100', '10010', '11000'] },
+    { target: '两千三百', pinyin: 'liǎngqiān sānbǎi', correct: '2300', options: ['3200', '2300', '2030', '2003'] },
+    { target: '四千三百五十', pinyin: 'sìqiān sānbǎi wǔshí', correct: '4350', options: ['4350', '4530', '3450', '5430'] },
+    { target: '20050', pinyin: 'liǎngwàn líng wǔshí', correct: '两万零五十', options: ['两万零五十','两万零五','两千零五十','二万零五十'] },
+    { target: '10010', pinyin: 'yíwàn líng yīshí', correct: '一万零一十', options: ['一万零一十','一千零一十','一万零十','一万零一'] },
+    { target: '零', pinyin: 'líng', correct: '0', options: ['1', '0', '10', '100'] }
+];
+
+const fillBlanks = [
+    { date: '1967 год 19 августа воскресенье', chinese: '___年___月___日___', blanks: ['一九六七','八','十九','星期日'], options: [['一九六七','二零二六','一九七六','一九九七'],['八','二','六','七'],['十九','二十','十八','十五'],['星期日','星期六','星期五','星期一']], pinyin: 'yī jiǔ liù qī nián bāyuè shíjiǔ rì xīngqīrì' },
+    { date: '2006 год 19 февраля среда', chinese: '___年___月___日___', blanks: ['二零零六','二','十九','星期三'], options: [['二零零六','二零二六','二零六零','二六零零'],['二','三','一','十二'],['十九','二十','十八','十五'],['星期三','星期二','星期四','星期日']], pinyin: 'èr líng líng liù nián èryuè shíjiǔ rì xīngqīsān' },
+    { date: '2026 год 1 июня понедельник', chinese: '___年___月___日___', blanks: ['二零二六','六','一','星期一'], options: [['二零二六','二零二五','二零六二','二二零六'],['六','七','五','八'],['一','十','二','三'],['星期一','星期日','星期二','星期六']], pinyin: 'èr líng èr liù nián liùyuè yī rì xīngqīyī' }
+];
+
+// ===== STATE =====
+let currentQuiz = 0;
+let quizScore = 0;
+
+// ===== INIT =====
+function init() {
+    populateDateSelects();
+    renderZeroTable();
+    renderQuiz();
+    renderFill();
+}
+
+// ===== NAVIGATION =====
+function showSection(id) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+}
+
+// ===== DATE BUILDER =====
+function populateDateSelects() {
+    const yearSel = document.getElementById('year-sel');
+    for (let y = 2020; y <= 2030; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        yearSel.appendChild(opt);
+    }
+    
+    const monthSel = document.getElementById('month-sel');
+    months.forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = m + ' ' + monthsPinyin[i];
+        monthSel.appendChild(opt);
+    });
+    
+    const daySel = document.getElementById('day-sel');
+    days.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = (i+1) + '号';
+        daySel.appendChild(opt);
+    });
+    
+    const weekSel = document.getElementById('week-sel');
+    for (let i = 1; i <= 7; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = weekdays[i];
+        weekSel.appendChild(opt);
+    }
+}
+
+function buildDate() {
+    const year = document.getElementById('year-sel').value;
+    const monthIdx = document.getElementById('month-sel').value;
+    const dayIdx = document.getElementById('day-sel').value;
+    const weekIdx = document.getElementById('week-sel').value;
+    
+    if (!year || monthIdx === '' || dayIdx === '' || weekIdx === '') return;
+    
+    const yearDigits = year.toString().split('').map(d => {
+        const digits = ['零','一','二','三','四','五','六','七','八','九'];
+        return digits[parseInt(d)];
+    }).join('');
+    
+    const yearPinyin = year.toString().split('').map(d => {
+        const pinyin = ['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'];
+        return pinyin[parseInt(d)];
+    }).join(' ');
+    
+    const char = yearDigits + '年' + months[monthIdx] + days[dayIdx] + weekdays[weekIdx];
+    const pinyin = yearPinyin + ' nián ' + monthsPinyin[monthIdx] + ' ' + daysPinyin[dayIdx] + ' ' + weekdaysPinyin[weekIdx];
+    
+    document.getElementById('date-result').style.display = 'block';
+    document.getElementById('result-char').textContent = char;
+    document.getElementById('result-pinyin').textContent = pinyin;
+}
+
+// ===== YEAR CONVERTER =====
+function convertYear() {
+    const input = document.getElementById('year-input').value;
+    if (!input || input < 1000 || input > 2999) {
+        alert('Введи год от 1000 до 2999');
+        return;
+    }
+    
+    const digits = ['零','一','二','三','四','五','六','七','八','九'];
+    const pinyinDigits = ['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'];
+    
+    const char = input.toString().split('').map(d => digits[parseInt(d)]).join('');
+    const pinyin = input.toString().split('').map(d => pinyinDigits[parseInt(d)]).join(' ');
+    
+    const result = document.getElementById('year-result');
+    result.classList.add('show');
+    document.getElementById('yr-char').textContent = char + '年';
+    document.getElementById('yr-pinyin').textContent = pinyin + ' nián';
+}
+
+// ===== ZERO TABLE =====
+function renderZeroTable() {
+    const tbody = document.getElementById('zero-table-body');
+    tbody.innerHTML = zeroNumbers.map(n => `
+        <div class="num-table-row" onclick="animateRow(this)">
+            <div class="num-arab">${n.arab}</div>
+            <div>
+                <div class="num-char">${n.char}</div>
+                <div class="num-pinyin">${n.pinyin}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function animateRow(row) {
+    row.style.background = '#ffe4e6';
+    setTimeout(() => row.style.background = '', 500);
+}
+
+// ===== QUIZ =====
+function renderQuiz() {
+    if (currentQuiz >= quizQuestions.length) {
+        showQuizFinish();
+        return;
+    }
+    
+    const q = quizQuestions[currentQuiz];
+    document.getElementById('quiz-current').textContent = currentQuiz + 1;
+    document.getElementById('quiz-total').textContent = quizQuestions.length;
+    document.getElementById('quiz-progress-fill').style.width = ((currentQuiz / quizQuestions.length) * 100) + '%';
+    
+    document.getElementById('quiz-target').innerHTML = `
+        ${q.target}
+        <span class="hint">${q.pinyin}</span>
+    `;
+    
+    const optsDiv = document.getElementById('quiz-options');
+    optsDiv.innerHTML = q.options.map(opt => `
+        <button class="quiz-option" onclick="checkAnswer('${opt}', '${q.correct}')">${opt}</button>
+    `).join('');
+    
+    document.getElementById('quiz-feedback').className = 'quiz-feedback';
+    document.getElementById('quiz-feedback').textContent = '';
+    document.getElementById('next-btn').classList.remove('show');
+}
+
+function checkAnswer(selected, correct) {
+    const options = document.querySelectorAll('.quiz-option');
+    const feedback = document.getElementById('quiz-feedback');
+    
+    options.forEach(btn => {
+        btn.classList.add('disabled');
+        if (btn.textContent === correct) btn.classList.add('correct');
+        else if (btn.textContent === selected && selected !== correct) btn.classList.add('wrong');
+    });
+    
+    if (selected === correct) {
+        quizScore++;
+        feedback.className = 'quiz-feedback show correct-fb';
+        feedback.innerHTML = '✅ Правильно!';
+        createConfetti();
+    } else {
+        feedback.className = 'quiz-feedback show wrong-fb';
+        feedback.innerHTML = `❌ Неверно. Правильно: <b>${correct}</b>`;
+    }
+    
+    document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+    currentQuiz++;
+    renderQuiz();
+}
+
+function showQuizFinish() {
+    const card = document.getElementById('quiz-card');
+    const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+    
+    card.innerHTML = `
+        <div class="finish-screen">
+            <div class="trophy">🏆</div>
+            <h2>Викторина завершена!</h2>
+            <div class="score-display">${quizScore} / ${quizQuestions.length}</div>
+            <p style="color: var(--gray); font-size: 1.1rem;">
+                ${percentage >= 80 ? 'Отлично! Ты мастер дат! 🎉' : percentage >= 50 ? 'Неплохо, продолжай! 💪' : 'Учи правила! 📚'}
+            </p>
+            <button class="restart-btn" onclick="restartQuiz()">Пройти снова ↺</button>
+        </div>
+    `;
+    if (percentage >= 60) createConfetti();
+}
+
+function restartQuiz() {
+    currentQuiz = 0;
+    quizScore = 0;
+    document.getElementById('quiz-card').innerHTML = `
+        <div class="quiz-progress">
+            <span id="quiz-current">1</span>
+            <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%"></div></div>
+            <span id="quiz-total">12</span>
+        </div>
+        <div class="quiz-question">Выбери правильный перевод:</div>
+        <div class="quiz-target" id="quiz-target"></div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Дальше →</button>
+    `;
+    renderQuiz();
+}
+
+// ===== FILL BLANKS =====
+function renderFill() {
+    const list = document.getElementById('fill-list');
+    list.innerHTML = fillBlanks.map((f, fi) => `
+        <div class="fill-card">
+            <div class="fill-date">${f.date}</div>
+            <div class="fill-chinese" id="fill-chinese-${fi}">
+                ${buildFillHTML(f.chinese, fi, 0)}
+            </div>
+            <div style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1rem;">${f.pinyin}</div>
+            <div id="fill-options-${fi}">
+                ${f.blanks.map((blank, bi) => `
+                    <div style="margin-bottom: 0.8rem;">
+                        <span style="color: var(--gray); font-size: 0.85rem;">Пропуск ${bi+1}:</span>
+                        <div class="fill-options">
+                            ${f.options[bi].map(opt => `
+                                <button class="fill-option" onclick="checkFill(${fi}, ${bi}, '${opt}', '${blank}')">${opt}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="quiz-feedback" id="fill-fb-${fi}" style="margin-top: 1rem;"></div>
+        </div>
+    `).join('');
+}
+
+function buildFillHTML(chinese, fi, filledCount) {
+    let html = chinese;
+    for (let i = 0; i < 4; i++) {
+        html = html.replace('___', i < filledCount ? '<span style="color:var(--success);border-bottom:3px solid var(--success);">✓</span>' : '<span class="blank" id="blank-'+fi+'-'+i+'">?</span>');
+    }
+    return html;
+}
+
+let fillProgress = {};
+
+function checkFill(fi, bi, selected, correct) {
+    if (!fillProgress[fi]) fillProgress[fi] = [false, false, false, false];
+    
+    const blank = document.getElementById('blank-' + fi + '-' + bi);
+    const fb = document.getElementById('fill-fb-' + fi);
+    const opts = document.querySelectorAll('#fill-options-' + fi + ' .fill-option');
+    
+    blank.textContent = selected;
+    fillProgress[fi][bi] = selected === correct;
+    
+    if (selected === correct) {
+        blank.style.color = 'var(--success)';
+        blank.style.borderColor = 'var(--success)';
+    } else {
+        blank.style.color = 'var(--danger)';
+        blank.style.borderColor = 'var(--danger)';
+        setTimeout(() => {
+            blank.textContent = correct;
+            blank.style.color = 'var(--success)';
+            blank.style.borderColor = 'var(--success)';
+        }, 1000);
+    }
+    
+    const allOpts = document.querySelectorAll('#fill-options-' + fi + ' .fill-option');
+    allOpts.forEach(btn => {
+        if (btn.textContent === selected) btn.classList.add('used');
+    });
+    
+    if (fillProgress[fi].every(v => v)) {
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '✅ Все правильно! Молодец!';
+        createConfetti();
+    }
+}
+
+// ===== CONFETTI =====
+function createConfetti() {
+    const colors = ['#e11d48', '#f97316', '#f59e0b', '#10b981', '#0891b2', '#7c3aed'];
+    for (let i = 0; i < 40; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 4000);
+    }
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
